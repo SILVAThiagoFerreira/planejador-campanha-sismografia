@@ -120,3 +120,5 @@ Refatoração do relatório: layout único em src/reportLayout.js, prévia/PNG/D
 - [x] Linhas de corpo das duas tabelas do relatório ("Eixo / Coordenada" e "Ponto de monitoramento / Coordenadas / distância") passam de cinza (`#f3f4f5`, fixo no código) para branco, vindo de `report.tableRowFill` em config.json. Vale para prévia, PNG, DOCX e PDF (src/reportLayout.js). Valor inválido é recusado com a causa.
 - [x] Testes em tests/reports.test.js (cor das linhas vem da configuração; cinza antigo não aparece; valor ausente ou inválido recusado).
 - Versões de cache: reportLayout.js 1.3.11 (importado por reports.js e reportPdf.js); config.json versão 1.1.16.
+- [x] Cenário 2 "Direcionamento": descrição reescrita em linguagem de engenharia, sem "sem previsão física" (src/planner.js). Texto usado na lista de cenários da aplicação; cálculo e demais descrições não mudam.
+- Versões de cache: planner.js 1.3.7 (importado por app.js); app.js 1.7.2 (index.html).
