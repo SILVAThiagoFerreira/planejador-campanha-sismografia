@@ -2,7 +2,7 @@ import {applyCampaignPresets} from './src/presets.js';
 import {parseDXFBatch,acceptIntoProject} from './src/dxfBatch.js?v=1.3.9';
 import {validateHoleSettings} from './src/holes.js?v=1.1.1';
 import {buildPlan,checkGeometry} from './src/planner.js?v=1.3.7';
-import {createCampaignMap} from './src/map.js?v=1.3.7';
+import {createCampaignMap} from './src/map.js?v=1.3.9';
 import {renderReport,exportReport,buildWhatsAppMessage,downloadText,downloadBlob,coordinateDMM,coordinateNumber} from './src/reports.js?v=1.2.5';
 import {shapeIconPath,validateAreaIconConfig} from './src/areaIcon.js?v=1.1.0';
 import {exportDocx} from './src/docx.js?v=1.2.4';

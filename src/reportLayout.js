@@ -194,7 +194,7 @@ export function layoutReport(data, {measure, imageSize}) {
     ['Latitude', coordinateDMM(plan.origin.lat, 'lat')], ['Longitude', coordinateDMM(plan.origin.lon, 'lon')],
     ['Norte (Y)', `${coordinateNumber(plan.origin.y, 4)} m`], ['Leste (X)', `${coordinateNumber(plan.origin.x, 4)} m`],
   ], m, y, [col * .34, col * .66]);
-  y = text(`${meta.crsName || config.crs.find(item => item.id === (meta.crs || config.defaults.crs))?.name || meta.crs} · Raio envolvente: ${number(plan.origin.radius, 1)} m`, m, y + 10 * unit, col, 15, style.muted) + 24 * unit;
+  y = text(`${meta.crsName || config.crs.find(item => item.id === (meta.crs || config.defaults.crs))?.name || meta.crs} - Raio envolvente: ${number(plan.origin.radius, 1)} m`, m, y + 10 * unit, col, 15, style.muted) + 24 * unit;
   y = heading('MONITORAMENTO PROPOSTO', m, y);
   y = table(['Ponto de monitoramento', 'Coordenadas / distância'], scenario.points.map(p => [`${p.name}${p.fixed ? ' (FIXO)' : ''}`, `${coordinateDMM(p.lat, 'lat')}\n${coordinateDMM(p.lon, 'lon')}\n${number(p.distance, 0)} m da origem`]), m, y, [col * .45, col * .55], scenario.points.length > 4 ? 15 : 17);
 
@@ -209,7 +209,9 @@ export function layoutReport(data, {measure, imageSize}) {
   if (data.mapCanvas) {
     image('map', right, ry, block.width, block.height, 'cover');
     ry += block.height + 9 * unit;
-    ry = text(data.mapCaption || 'Posição do desmonte e dos pontos de monitoramento. Distâncias em planta.', right, ry, col, 14, style.muted) + 20 * unit;
+    ry = text(data.mapCaption || 'Posição do desmonte e dos pontos de monitoramento. Distâncias em planta.', right, ry, col, 14, style.muted);
+    if (data.mapCanvas.attribution) ry = text(data.mapCanvas.attribution, right, ry + 2 * unit, col, 11, style.muted);
+    ry += 20 * unit;
   }
   ry = heading('OBSERVAÇÕES', right, ry);
   ry = text(scenario.description || '', right, ry, col, 17) + 14 * unit;

@@ -122,3 +122,11 @@ Refatoração do relatório: layout único em src/reportLayout.js, prévia/PNG/D
 - Versões de cache: reportLayout.js 1.3.11 (importado por reports.js e reportPdf.js); config.json versão 1.1.16.
 - [x] Cenário 2 "Direcionamento": descrição reescrita em linguagem de engenharia, sem "sem previsão física" (src/planner.js). Texto usado na lista de cenários da aplicação; cálculo e demais descrições não mudam.
 - Versões de cache: planner.js 1.3.7 (importado por app.js); app.js 1.7.2 (index.html).
+
+## Mapa exportado sem faixa e raio com hífen — 2026-11-30
+- [x] Faixa escura da base do mapa exportado (PNG e relatório) removida (src/map.js). A legenda sobe para a margem inferior.
+- [x] Crédito do satélite continua exigido pelo Esri: texto pequeno com contorno no canto inferior direito do PNG e linha pequena sob o mapa do relatório (só com imagem de satélite).
+- [x] Linha do sistema de coordenadas no relatório: "SIRGAS 2000 / UTM 24S - Raio envolvente: ..." com hífen no lugar do ponto central (src/reportLayout.js).
+- [x] Testes em tests/reports.test.js (hífen e crédito no relatório) e tests/pageCleanup.test.js (faixa removida, crédito com contorno). `npm test`: 200 de 200.
+- [x] Conferido no navegador: PNG e PDF gerados pela aplicação local.
+- Versões de cache: map.js 1.3.9 (importado por app.js); reportLayout.js 1.3.13 (importado por reports.js e reportPdf.js); app.js 1.7.3 (index.html).

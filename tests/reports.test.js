@@ -241,3 +241,19 @@ test('report.tableRowFill is required in config.json; an invalid colour is refus
   assert.throws(()=>run({tableRowFill:undefined}),/tableRowFill/);
   assert.throws(()=>run({tableRowFill:'white'}),/tableRowFill/);
 });
+
+test('linha do sistema de coordenadas separa o raio com hífen, sem ponto central',()=>{
+  const layout=layoutReport(coordinateData,{measure:fakeMeasure,imageSize:key=>({width:testImages[key].width,height:testImages[key].height})});
+  const texts=layout.ops.filter(op=>op.t==='text').map(op=>op.str);
+  const line=texts.find(str=>str.includes('Raio envolvente'));
+  assert.match(line,/^SIRGAS 2000 \/ UTM 24S - Raio envolvente: .+ m$/);
+  assert.ok(!texts.some(str=>str.includes('·') && str.includes('Raio envolvente')),'sem ponto central');
+});
+
+test('crédito do satélite sai em linha pequena sob o mapa do relatório, quando há imagem',()=>{
+  const images=key=>({width:testImages[key].width,height:testImages[key].height});
+  const withCredit=layoutReport({...coordinateData,mapCanvas:{attribution:'Crédito de teste'}},{measure:fakeMeasure,imageSize:images});
+  const without=layoutReport(coordinateData,{measure:fakeMeasure,imageSize:images});
+  assert.ok(withCredit.ops.some(op=>op.t==='text'&&op.str==='Crédito de teste'),'crédito aparece no relatório');
+  assert.ok(!without.ops.some(op=>op.t==='text'&&op.str==='Crédito de teste'),'sem crédito quando o mapa não traz atribuição');
+});

@@ -41,3 +41,15 @@ test('nomes: áreas e linhas têm campo editável; o navegador não corta o nome
   assert.match(app, /e\.key==='Enter'&&/, 'Enter tratado no campo de nome');
   assert.match(app, /e\.preventDefault\(\);e\.target\.blur\(\)/, 'Enter confirma e não envia o formulário');
 });
+
+test('mapa exportado: sem faixa escura na base; crédito do Esri em texto com contorno e legenda na margem', () => {
+  const map = read('src/map.js');
+  assert.ok(!map.includes('#263441d9'), 'faixa escura da base removida');
+  assert.ok(!map.includes('fillRect(0,height-33'), 'retângulo da faixa removido');
+  assert.ok(!map.includes('Sem imagem de satélite'), 'texto da faixa removido');
+  assert.match(map, /const attributionText=config\.attributionText \|\| 'Satélite © Esri/, 'texto do crédito vem de config.attributionText, com padrão');
+  assert.match(map, /if\(satellite\)\{const attribution=attributionText;/, 'crédito só quando há imagem de satélite');
+  assert.match(map, /canvas\.attribution=satellite\?attributionText:null/, 'crédito vai para o relatório só com satélite');
+  assert.match(map, /ctx\.strokeText\(attribution,attributionX,attributionY\)/, 'crédito com contorno para legibilidade');
+  assert.match(map, /y=height-legendHeight-18;/, 'legenda na margem inferior');
+});
