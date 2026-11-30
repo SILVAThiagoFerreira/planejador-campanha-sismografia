@@ -1,6 +1,6 @@
 /** Browser-only report orchestration: prévia/PNG em canvas, PDF vetorial e mensagem. Layout em reportLayout.js; geometria em core.js. */
 import {number, coordinateNumber, coordinateDMM, reportDate, reportNotes, validateReportData} from './reportFormat.js';
-import {layoutReport, situationBlock} from './reportLayout.js?v=1.3.10';
+import {layoutReport, situationBlock} from './reportLayout.js?v=1.3.11';
 import {buildReportPdf} from './reportPdf.js?v=1.3.10';
 import {footprintInCrs, validateSurfaceMetadata} from './superficie.js?v=1.0.0';
 export {coordinateDMM, coordinateNumber, reportNotes, situationBlock};

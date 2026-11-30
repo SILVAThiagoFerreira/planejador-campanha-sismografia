@@ -224,3 +224,20 @@ test('schematic title and grid are required in config.json; invalid values are r
   assert.throws(()=>run({schematicGrid:{...config.report.schematicGrid,spacingMeters:0}}),/schematicGrid/);
   assert.throws(()=>run({schematicGrid:{...config.report.schematicGrid,opacity:1.5}}),/schematicGrid/);
 });
+
+test('table body rows take their fill from report.tableRowFill (white in config.json), not a hardcoded grey',()=>{
+  const images=key=>({width:1,height:1});
+  assert.equal(config.report.tableRowFill,'#ffffff');
+  const layout=layoutReport(data,{measure:fakeMeasure,imageSize:images});
+  const rowFills=layout.ops.filter(op=>op.t==='rect'&&op.fill===config.report.tableRowFill);
+  // Duas tabelas: a de coordenadas (1 linha) e a de monitoramento (uma linha por ponto).
+  assert.ok(rowFills.length>=1+data.scenario.points.length,'as linhas das duas tabelas usam report.tableRowFill');
+  assert.ok(!layout.ops.some(op=>op.t==='rect'&&op.fill==='#f3f4f5'),'o cinza antigo das linhas saiu');
+});
+
+test('report.tableRowFill is required in config.json; an invalid colour is refused with the cause',()=>{
+  const images=key=>({width:1,height:1});
+  const run=report=>layoutReport({...data,config:{...config,report:{...config.report,...report}}},{measure:fakeMeasure,imageSize:images});
+  assert.throws(()=>run({tableRowFill:undefined}),/tableRowFill/);
+  assert.throws(()=>run({tableRowFill:'white'}),/tableRowFill/);
+});

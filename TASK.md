@@ -115,3 +115,8 @@ Refatoração do relatório: layout único em src/reportLayout.js, prévia/PNG/D
 - [x] Botão "TXT de comunicação" na seção do relatório e campo de prévia em "Mensagem da campanha". TXT do WhatsApp, relatórios e projeto JSON não mudam.
 - [x] Testes em tests/communication.test.js (faixas de horário, fuso, ausência de coordenadas, validação de configuração e do nome do arquivo).
 - Versões de cache: app.js 1.7.0 (index.html), communication.js 1.0.0; config.json versão 1.1.15. Revisão independente (2026-11-24): chaves desconhecidas, nome de arquivo e campo vazio passam a ser recusados (tests/communication.test.js).
+
+## Tabelas do relatório com fundo branco — 2026-11-30
+- [x] Linhas de corpo das duas tabelas do relatório ("Eixo / Coordenada" e "Ponto de monitoramento / Coordenadas / distância") passam de cinza (`#f3f4f5`, fixo no código) para branco, vindo de `report.tableRowFill` em config.json. Vale para prévia, PNG, DOCX e PDF (src/reportLayout.js). Valor inválido é recusado com a causa.
+- [x] Testes em tests/reports.test.js (cor das linhas vem da configuração; cinza antigo não aparece; valor ausente ou inválido recusado).
+- Versões de cache: reportLayout.js 1.3.11 (importado por reports.js e reportPdf.js); config.json versão 1.1.16.

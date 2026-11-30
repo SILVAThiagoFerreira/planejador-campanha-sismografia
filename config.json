@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.15",
+  "version": "1.1.16",
   "title": "Planejador de campanha de sismografia",
   "defaults": {
     "operation": "MINA SERROTE - MINERAÇÃO VALE VERDE",
@@ -144,6 +144,7 @@
     "accent": "#ff1734",
     "ink": "#253442",
     "muted": "#637180",
+    "tableRowFill": "#ffffff",
     "brandAsset": "assets/report-brand.jpg",
     "margin": 64,
     "headerHeight": 208,

@@ -114,6 +114,8 @@ export function layoutReport(data, {measure, imageSize}) {
   if (!grid || !(grid.spacingMeters > 0) || !(grid.lineWidth > 0) || !(grid.opacity >= 0 && grid.opacity <= 1) || !/^#[0-9a-fA-F]{6}$/.test(grid.color ?? '')) {
     throw new Error('Configuração report.schematicGrid ausente ou inválida em config.json (spacingMeters > 0, lineWidth > 0, opacity entre 0 e 1, color #RRGGBB).');
   }
+  // Fundo das linhas das tabelas vem só de config.json (report.tableRowFill); valor ausente ou inválido recusa o relatório.
+  if (!/^#[0-9a-fA-F]{6}$/.test(style.tableRowFill ?? '')) throw new Error('Configuração report.tableRowFill ausente ou inválida em config.json: informe uma cor #RRGGBB.');
   const W = style.width, H = style.height, m = style.margin;
   const unit = W / 1240, gap = W * .028, col = (W - m * 2 - gap) / 2, right = m + col + gap;
   const ops = [];
@@ -151,7 +153,7 @@ export function layoutReport(data, {measure, imageSize}) {
     y += headerHeight;
     for (const row of rows) {
       const rowHeight = Math.max(43 * unit, ...row.map((cell, i) => (wrapped(cell, bodySize * unit, false, widths[i] - 18 * unit).length * bodySize * 1.3 + 16) * unit));
-      ops.push({ t: 'rect', x, y, w: total, h: rowHeight, fill: '#f3f4f5' });
+      ops.push({ t: 'rect', x, y, w: total, h: rowHeight, fill: style.tableRowFill });
       dx = x;
       row.forEach((cell, i) => {
         ops.push({ t: 'rect', x: dx, y, w: widths[i], h: rowHeight, stroke: '#bcc3c8', lw: .8 });
