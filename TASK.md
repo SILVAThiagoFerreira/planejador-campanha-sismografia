@@ -139,3 +139,9 @@ Refatoração do relatório: layout único em src/reportLayout.js, prévia/PNG/D
 - [x] Prévia/PNG/DOCX: `ensureReportFont` carrega a face antes de desenhar e recusa o relatório se ela não carregar (sem fallback para outra fonte).
 - [ ] Não verificado visualmente nesta sessão: prévia e PNG no canvas (a extensão do navegador desconectou e a captura headless não tinha campanha calculada). A face foi confirmada carregada (`document.fonts.check`) antes da desconexão.
 - Versões de cache: reports.js 1.2.6 (importado por app.js e docx.js); reportLayout.js 1.3.14; reportPdf.js 1.3.11; styles.css 1.3.9; app.js 1.7.4 (index.html).
+
+## Malha do esquema discreta no PDF — 2026-12-01
+- [x] A malha do esquema (`report.schematicGrid`, branca com opacidade 0,14) saía sólida no PDF: `reportPdf.js` aplicava a opacidade só ao preenchimento (`/ca`), e as linhas são traços. Agora a opacidade vai para o traço (`stroke-opacity`, `/CA`) e volta a 1 depois da malha. Prévia e PNG (canvas) já estavam corretos e não mudam.
+- [x] Teste em tests/reports.test.js: o PDF tem `/CA` com a opacidade configurada e volta a 1. `npm test`: 202 de 202.
+- [x] Conferido no PDF gerado pela aplicação local: antes `/ca 0.14`, depois `/CA 0.14`.
+- Versões de cache: reportPdf.js 1.3.12 (importado por reports.js); reports.js 1.2.7 (importado por app.js e docx.js); docx.js 1.2.5 (importado por app.js); app.js 1.7.5 (index.html).

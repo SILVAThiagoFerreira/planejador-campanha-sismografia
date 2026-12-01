@@ -47,11 +47,12 @@ export function buildReportPdf(data, JsPDF, images, {compress = true, fontBase64
       if (op.fill) { doc.setFillColor(...rgb(op.fill)); doc.rect(op.x * k, op.y * k, op.w * k, op.h * k, 'F'); }
       if (op.stroke) { doc.setDrawColor(...rgb(op.stroke)); doc.setLineWidth(op.lw * k); doc.rect(op.x * k, op.y * k, op.w * k, op.h * k, 'S'); }
     } else if (op.t === 'line') {
-      // alpha opcional (malha do esquema) vira estado gráfico de opacidade; ausente vale opacidade total.
+      // alpha opcional (malha do esquema) vira opacidade do traço (CA); linhas são traços, não preenchimentos.
+      // Sem isso o PDF desenha a malha em branco sólido. Ausente vale opacidade total.
       const alpha = op.alpha ?? 1;
-      if (alpha !== 1) doc.setGState(new doc.GState({opacity: alpha}));
+      if (alpha !== 1) doc.setGState(new doc.GState({'stroke-opacity': alpha}));
       doc.setDrawColor(...rgb(op.color)); doc.setLineWidth(op.lw * k); doc.line(op.x1 * k, op.y1 * k, op.x2 * k, op.y2 * k);
-      if (alpha !== 1) doc.setGState(new doc.GState({opacity: 1}));
+      if (alpha !== 1) doc.setGState(new doc.GState({'stroke-opacity': 1}));
     } else if (op.t === 'circle') {
       doc.setFillColor(...rgb(op.fill)); doc.circle(op.x * k, op.y * k, op.r * k, 'F');
     } else if (op.t === 'text') {

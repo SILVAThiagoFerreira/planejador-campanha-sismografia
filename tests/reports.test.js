@@ -163,6 +163,17 @@ test('PDF is built with real vector text, tables and images only for the identit
   assert.ok((raw.match(/\/Subtype\s*\/Image/g)||[]).length>=3);
 });
 
+test('PDF grid lines are strokes with the configured stroke opacity (CA), not solid white',async()=>{
+  const {jsPDF}=await import('jspdf');
+  const {buildReportPdf}=await import('../src/reportPdf.js');
+  const doc=buildReportPdf(coordinateData,jsPDF,testImages,{compress:false,fontBase64:robotoBase64});
+  const raw=Buffer.from(doc.output('arraybuffer')).toString('latin1');
+  // A malha é traço: a opacidade tem de estar em CA (stroke), não só em ca (preenchimento).
+  const opacity=config.report.schematicGrid.opacity;
+  assert.match(raw,new RegExp(`/CA ${opacity}(?![0-9])`),'a malha do PDF usa a opacidade de traço configurada');
+  assert.match(raw,/\/CA 1(?![0-9])/,'a opacidade de traço volta a 1 depois da malha');
+});
+
 test('PDF text is limited to WinAnsi characters and keeps Portuguese accents',()=>{
   assert.equal(pdfSafeText('Relação ↑ · 10–20 m…'),'Relação ? · 10–20 m…');
   assert.equal(pdfSafeText('AVANÇO PLANEJADO ã é'),'AVANÇO PLANEJADO ã é');
