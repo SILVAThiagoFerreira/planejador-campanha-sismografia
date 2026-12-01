@@ -6,9 +6,6 @@
  */
 import {number, coordinateDMM, coordinateNumber, reportDate, reportNotes, validateReportData} from './reportFormat.js';
 
-/** Fração da altura do corpo acima da linha de base (métrica Arial/Helvetica), usada para posicionar textos pelo topo. */
-export const TOP_TO_MIDDLE = 0.5585;
-
 export function situationBlock(style, columnWidth) {
   const cfg = style.situationBlock;
   if (!Number.isFinite(cfg?.heightRatio) || cfg.heightRatio <= 0 || !Number.isFinite(cfg?.diagramWidth) || cfg.diagramWidth <= 0) {
@@ -73,7 +70,7 @@ function distanceDiagramOps(data, dw, dh, measure) {
     const measured = measure(str, size, bold);
     if (measured > maxWidth) fitted = size * maxWidth / measured;
     const width = measure(str, fitted, bold);
-    ops.push({ t: 'text', x: alignRight ? x - width : x, y: yMiddle - TOP_TO_MIDDLE * fitted, str, size: fitted, color, bold });
+    ops.push({ t: 'text', x: alignRight ? x - width : x, y: yMiddle - style.fontMetrics.topToMiddle * fitted, str, size: fitted, color, bold });
   };
   for (const p of points) {
     const x = px(p.x), y = py(p.y), chosen = selected.has(p.id);
@@ -106,6 +103,7 @@ function distanceDiagramOps(data, dw, dh, measure) {
 export function layoutReport(data, {measure, imageSize}) {
   validateReportData(data);
   const { config, meta, plan, scenario } = data, style = config.report;
+  if (!Number.isFinite(style.fontMetrics?.topToMiddle)) throw new Error('Métrica de fonte ausente em config.json (report.fontMetrics.topToMiddle).');
   // Limite de linhas do bloco de direções vem só de config.json; sem valor válido o relatório não é gerado.
   if (!Number.isInteger(style.maxDirectionRows) || style.maxDirectionRows < 1) throw new Error('Configuração report.maxDirectionRows ausente ou inválida em config.json: informe um inteiro maior que zero.');
   // Título e malha do esquema vêm só de config.json; valor ausente ou inválido recusa o relatório com a causa.

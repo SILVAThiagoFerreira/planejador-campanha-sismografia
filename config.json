@@ -139,8 +139,14 @@
     "width": 1240,
     "height": 1754,
     "scale": 2,
-    "fontFamily": "Arial",
-    "pdfFontFamily": "helvetica",
+    "fontFamily": "Roboto Light",
+    "fontWeight": 300,
+    "fontFile": "assets/fonts/Roboto-Light.ttf",
+    "pdfFontFamily": "Roboto Light",
+    "fontMetrics": {
+      "ascent": 0.9277,
+      "topToMiddle": 0.5723
+    },
     "accent": "#ff1734",
     "ink": "#253442",
     "muted": "#637180",

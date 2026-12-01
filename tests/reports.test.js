@@ -91,6 +91,7 @@ const coordinateData={...data,plan:{...data.plan,origin:coordinateOrigin},mapCan
 const fakeMeasure=(str,size,bold)=>String(str).length*size*(bold?0.56:0.5);
 const pngSize=buffer=>({width:buffer.readUInt32BE(16),height:buffer.readUInt32BE(20)});
 const footerBytes=fs.readFileSync(new URL('../assets/enaex-white.png',import.meta.url));
+const robotoBase64=fs.readFileSync(new URL('../assets/fonts/Roboto-Light.ttf',import.meta.url)).toString('base64');
 const brandBytes=fs.readFileSync(new URL('../assets/report-brand.jpg',import.meta.url));
 const testImages={
   brand:{src:`data:image/jpeg;base64,${brandBytes.toString('base64')}`,width:1277,height:208,format:'JPEG'},
@@ -151,12 +152,13 @@ test('report layout writes coordinates as text and only brand, logo and map are 
 test('PDF is built with real vector text, tables and images only for the identity and map',async()=>{
   const {jsPDF}=await import('jspdf');
   const {buildReportPdf}=await import('../src/reportPdf.js');
-  const doc=buildReportPdf(coordinateData,jsPDF,testImages,{compress:false});
+  const doc=buildReportPdf(coordinateData,jsPDF,testImages,{compress:false,fontBase64:robotoBase64});
   const raw=Buffer.from(doc.output('arraybuffer')).toString('latin1');
-  assert.match(raw,/\(8930441,2703 m\)/);
-  assert.match(raw,/\(748777,2549 m\)/);
-  assert.match(raw,/\(Norte \\\(Y\\\)\)/);
-  assert.match(raw,/\(MONITORAMENTO PROPOSTO\)/);
+  // Com a fonte TTF embutida o texto sai como glifos; o mapa ToUnicode mantém o texto pesquisável e selecionável.
+  assert.match(raw,/\/FontFile2/,'fonte TTF embutida no PDF');
+  assert.match(raw,/\/ToUnicode/,'mapa ToUnicode: texto continua pesquisável');
+  // jsPDF registra a Helvetica padrão nos recursos mesmo sem uso; o que importa é nenhum texto usar a F1.
+  assert.doesNotMatch(raw,/\/F1\s+[\d.]+\s+Tf/,'nenhum texto usa a Helvetica padrão (F1)');
   assert.ok((raw.match(/ Tj/g)||[]).length>40,'texto deve ser escrito com operadores Tj');
   assert.ok((raw.match(/\/Subtype\s*\/Image/g)||[]).length>=3);
 });
@@ -170,7 +172,8 @@ test('PDF requires the configured font and layout rejects a missing scenario',as
   const {jsPDF}=await import('jspdf');
   const {buildReportPdf}=await import('../src/reportPdf.js');
   const noFont={...coordinateData,config:{...config,report:{...config.report,pdfFontFamily:undefined}}};
-  assert.throws(()=>buildReportPdf(noFont,jsPDF,testImages),/report\.pdfFontFamily/);
+  assert.throws(()=>buildReportPdf(noFont,jsPDF,testImages,{fontBase64:robotoBase64}),/report\.pdfFontFamily/);
+  assert.throws(()=>buildReportPdf(coordinateData,jsPDF,testImages),/Arquivo da fonte do PDF/);
   assert.throws(()=>layoutReport({...coordinateData,scenario:{...coordinateData.scenario,points:[]}},{measure:fakeMeasure,imageSize:()=>({width:1,height:1})}),/cenário/);
 });
 
@@ -256,4 +259,13 @@ test('crédito do satélite sai em linha pequena sob o mapa do relatório, quand
   const without=layoutReport(coordinateData,{measure:fakeMeasure,imageSize:images});
   assert.ok(withCredit.ops.some(op=>op.t==='text'&&op.str==='Crédito de teste'),'crédito aparece no relatório');
   assert.ok(!without.ops.some(op=>op.t==='text'&&op.str==='Crédito de teste'),'sem crédito quando o mapa não traz atribuição');
+});
+
+test('report font is Roboto Light from config, with the font file present and metrics required',()=>{
+  assert.equal(config.report.fontFamily,'Roboto Light');
+  assert.equal(config.report.fontWeight,300);
+  assert.equal(config.report.pdfFontFamily,'Roboto Light');
+  assert.ok(fs.existsSync(new URL(`../${config.report.fontFile}`,import.meta.url)),'arquivo da fonte existe');
+  const noMetrics={...coordinateData,config:{...config,report:{...config.report,fontMetrics:undefined}}};
+  assert.throws(()=>layoutReport(noMetrics,{measure:fakeMeasure,imageSize:()=>({width:1,height:1})}),/fontMetrics/);
 });

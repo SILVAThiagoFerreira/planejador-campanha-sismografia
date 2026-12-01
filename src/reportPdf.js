@@ -2,10 +2,8 @@
  * Gerador de PDF vetorial do relatório: textos, tabelas e fios são escritos com jsPDF
  * (texto selecionável e pesquisável); apenas mapa e logotipos são imagens.
  */
-import {layoutReport} from './reportLayout.js?v=1.3.13';
+import {layoutReport} from './reportLayout.js?v=1.3.14';
 
-/** Distância do topo do corpo da fonte até a linha de base (métrica Helvetica/Arial), em múltiplos do tamanho. */
-const ASCENT = 0.905;
 /** Caracteres da codificação WinAnsi (CP1252) que as fontes padrão do PDF representam. */
 const WIN_ANSI_EXTRA = new Set([8364, 8218, 402, 8222, 8230, 8224, 8225, 710, 8240, 352, 8249, 338, 381, 8216, 8217, 8220, 8221, 8226, 8211, 8212, 732, 8482, 353, 8250, 339, 382, 376]);
 export function pdfSafeText(str) {
@@ -25,13 +23,19 @@ const rgb = hex => {
  * Monta o PDF A4 com jsPDF. `JsPDF` é o construtor (global na página, pacote npm nos testes).
  * `images` mapeia 'brand', 'footerLogo' e 'map' para {src, width, height, format}.
  */
-export function buildReportPdf(data, JsPDF, images, {compress = true} = {}) {
+export function buildReportPdf(data, JsPDF, images, {compress = true, fontBase64} = {}) {
   const style = data?.config?.report;
   if (!style?.pdfFontFamily) throw new Error('Configuração de fonte do PDF ausente em config.json (report.pdfFontFamily).');
+  if (!Number.isFinite(style.fontMetrics?.ascent)) throw new Error('Métrica de fonte ausente em config.json (report.fontMetrics.ascent).');
+  if (typeof fontBase64 !== 'string' || !fontBase64) throw new Error('Arquivo da fonte do PDF ausente: informe fontBase64 com o conteúdo de report.fontFile.');
   const doc = new JsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4', compress });
+  // A fonte TTF é embutida no PDF (subconjunto de glifos com ToUnicode, texto continua pesquisável); todo o texto usa essa face.
+  const fontFile = `${style.pdfFontFamily}.ttf`;
+  doc.addFileToVFS(fontFile, fontBase64);
+  doc.addFont(fontFile, style.pdfFontFamily, 'normal');
   const k = doc.internal.pageSize.getWidth() / style.width;
-  const font = (size, bold) => { doc.setFont(style.pdfFontFamily, bold ? 'bold' : 'normal'); doc.setFontSize(size * k); };
-  const measure = (str, size, bold) => { font(size, bold); return doc.getTextWidth(pdfSafeText(str)) / k; };
+  const font = size => { doc.setFont(style.pdfFontFamily, 'normal'); doc.setFontSize(size * k); };
+  const measure = (str, size) => { font(size); return doc.getTextWidth(pdfSafeText(str)) / k; };
   const imageSize = key => {
     const image = images?.[key];
     if (!image) throw new Error(`Imagem do relatório ausente: ${key}.`);
@@ -51,9 +55,9 @@ export function buildReportPdf(data, JsPDF, images, {compress = true} = {}) {
     } else if (op.t === 'circle') {
       doc.setFillColor(...rgb(op.fill)); doc.circle(op.x * k, op.y * k, op.r * k, 'F');
     } else if (op.t === 'text') {
-      font(op.size, op.bold); doc.setTextColor(...rgb(op.color));
-      // O layout posiciona textos pelo topo do corpo; jsPDF escreve pela linha de base.
-      doc.text(pdfSafeText(op.str), op.x * k, (op.y + op.size * ASCENT) * k);
+      font(op.size); doc.setTextColor(...rgb(op.color));
+      // O layout posiciona textos pelo topo do corpo; jsPDF escreve pela linha de base (ascensor da fonte em config.json).
+      doc.text(pdfSafeText(op.str), op.x * k, (op.y + op.size * style.fontMetrics.ascent) * k);
     } else if (op.t === 'image') {
       const image = images[op.key];
       if (op.clip) {

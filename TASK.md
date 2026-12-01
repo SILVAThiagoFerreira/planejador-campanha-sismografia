@@ -130,3 +130,12 @@ Refatoração do relatório: layout único em src/reportLayout.js, prévia/PNG/D
 - [x] Testes em tests/reports.test.js (hífen e crédito no relatório) e tests/pageCleanup.test.js (faixa removida, crédito com contorno). `npm test`: 200 de 200.
 - [x] Conferido no navegador: PNG e PDF gerados pela aplicação local.
 - Versões de cache: map.js 1.3.9 (importado por app.js); reportLayout.js 1.3.13 (importado por reports.js e reportPdf.js); app.js 1.7.3 (index.html).
+
+## Fonte do relatório em Roboto Light — 2026-12-01
+- [x] Relatório (prévia, PNG, DOCX e PDF) em Roboto Light: config.json `report.fontFamily` e `pdfFontFamily` "Roboto Light", `fontWeight` 300, `fontFile` assets/fonts/Roboto-Light.ttf. Monitoramento (Gantt e relatório de apresentação) não mudou.
+- [x] Fonte: instância estática wght 300 gerada a partir da Roboto variável oficial (google/fonts, OFL), com fontTools só para essa geração; fontTools não é dependência do projeto. Licença em assets/fonts/OFL-Roboto.txt.
+- [x] PDF embute a TTF (CID TrueType, Identity-H, ToUnicode), verificado com pdffonts e renderização. Texto deixou de ser literal no PDF; o teste passou a checar /FontFile2, /ToUnicode e que nenhum texto usa a F1 (Helvetica).
+- [x] Métricas de posição (ascensor e distância topo-meio) saíram do código e vão para config.json `report.fontMetrics`; `layoutReport` e `buildReportPdf` recusam a ausência com a causa. `tools/build.mjs` valida a fonte e o arquivo.
+- [x] Prévia/PNG/DOCX: `ensureReportFont` carrega a face antes de desenhar e recusa o relatório se ela não carregar (sem fallback para outra fonte).
+- [ ] Não verificado visualmente nesta sessão: prévia e PNG no canvas (a extensão do navegador desconectou e a captura headless não tinha campanha calculada). A face foi confirmada carregada (`document.fonts.check`) antes da desconexão.
+- Versões de cache: reports.js 1.2.6 (importado por app.js e docx.js); reportLayout.js 1.3.14; reportPdf.js 1.3.11; styles.css 1.3.9; app.js 1.7.4 (index.html).

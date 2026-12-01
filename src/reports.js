@@ -1,7 +1,7 @@
 /** Browser-only report orchestration: prévia/PNG em canvas, PDF vetorial e mensagem. Layout em reportLayout.js; geometria em core.js. */
 import {number, coordinateNumber, coordinateDMM, reportDate, reportNotes, validateReportData} from './reportFormat.js';
-import {layoutReport, situationBlock} from './reportLayout.js?v=1.3.13';
-import {buildReportPdf} from './reportPdf.js?v=1.3.10';
+import {layoutReport, situationBlock} from './reportLayout.js?v=1.3.14';
+import {buildReportPdf} from './reportPdf.js?v=1.3.11';
 import {footprintInCrs, validateSurfaceMetadata} from './superficie.js?v=1.0.0';
 export {coordinateDMM, coordinateNumber, reportNotes, situationBlock};
 
@@ -74,16 +74,34 @@ export async function prepareReport(data) {
   if (!surface) return { data, images };
   return { data: { ...data, surface: surface.layout }, images: { ...images, surface: surface.image } };
 }
+/** Fonte do relatório no canvas: uma única face (config.report.fontWeight e fontFamily); o negrito do layout não muda a face. */
+function reportFont(style, size) { return `${style.fontWeight} ${size}px "${style.fontFamily}"`; }
+/** Carrega a face da fonte do relatório antes de medir ou desenhar; sem a face carregada, recusa em vez de usar outra fonte. */
+async function ensureReportFont(style) {
+  const font = reportFont(style, 16);
+  if (document.fonts?.load) await document.fonts.load(font);
+  if (document.fonts && !document.fonts.check(font)) throw new Error(`Fonte do relatório não carregou (${style.fontFamily}, peso ${style.fontWeight}).`);
+}
+/** Lê config.report.fontFile e devolve o conteúdo em base64, para embutir no PDF. */
+async function loadFontBase64(path) {
+  if (!path) throw new Error('Arquivo da fonte do relatório ausente em config.json (report.fontFile).');
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`Fonte do relatório indisponível (${path}): HTTP ${response.status}.`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
 /** Medição de texto com a mesma fonte do canvas de desenho. */
-function canvasMeasure(fontFamily) {
+function canvasMeasure(style) {
   const ctx = document.createElement('canvas').getContext('2d');
-  return (str, size, bold) => { ctx.font = `${bold ? 'bold ' : ''}${size}px ${fontFamily}`; return ctx.measureText(str).width; };
+  return (str, size) => { ctx.font = reportFont(style, size); return ctx.measureText(str).width; };
 }
 /** Renderiza as operações do layout em canvas (prévia, PNG e imagem do DOCX). */
-function drawLayoutToCanvas(layout, images, scale) {
+function drawLayoutToCanvas(layout, images, style) {
+  const scale = style.scale;
   const canvas = document.createElement('canvas'); canvas.width = Math.round(layout.width * scale); canvas.height = Math.round(layout.height * scale);
   const ctx = canvas.getContext('2d'); ctx.scale(scale, scale); ctx.textBaseline = 'top';
-  const fontFamily = layout.fontFamily;
   for (const op of layout.ops) {
     if (op.t === 'rect') {
       if (op.fill) { ctx.fillStyle = op.fill; ctx.fillRect(op.x, op.y, op.w, op.h); }
@@ -94,7 +112,7 @@ function drawLayoutToCanvas(layout, images, scale) {
     } else if (op.t === 'circle') {
       ctx.fillStyle = op.fill; ctx.beginPath(); ctx.arc(op.x, op.y, op.r, 0, Math.PI * 2); ctx.fill();
     } else if (op.t === 'text') {
-      ctx.font = `${op.bold ? 'bold ' : ''}${op.size}px ${fontFamily}`; ctx.fillStyle = op.color; ctx.fillText(op.str, op.x, op.y);
+      ctx.font = reportFont(style, op.size); ctx.fillStyle = op.color; ctx.fillText(op.str, op.x, op.y);
     } else if (op.t === 'image') {
       const image = images[op.key];
       if (op.clip) { ctx.save(); ctx.beginPath(); ctx.rect(op.clip.x, op.clip.y, op.clip.w, op.clip.h); ctx.clip(); }
@@ -107,11 +125,12 @@ function drawLayoutToCanvas(layout, images, scale) {
 export async function renderReport(data) {
   validateReportData(data);
   const style = data.config.report;
+  await ensureReportFont(style);
   if (document.fonts?.ready) await document.fonts.ready;
   const prepared = await prepareReport(data);
   const { images } = prepared;
-  const layout = layoutReport(prepared.data, { measure: canvasMeasure(style.fontFamily), imageSize: key => ({ width: images[key].width, height: images[key].height }) });
-  return drawLayoutToCanvas({ ...layout, fontFamily: style.fontFamily }, images, style.scale);
+  const layout = layoutReport(prepared.data, { measure: canvasMeasure(style), imageSize: key => ({ width: images[key].width, height: images[key].height }) });
+  return drawLayoutToCanvas(layout, images, style);
 }
 export function downloadBlob(blob, filename) {
   const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -128,6 +147,7 @@ export async function exportReport(data, format='pdf') {
   const Constructor=globalThis.jspdf?.jsPDF;
   if(!Constructor)throw new Error('Biblioteca PDF indisponível. Recarregue a página.');
   const prepared=await prepareReport(data);
-  const pdf=buildReportPdf(prepared.data,Constructor,prepared.images);
+  const fontBase64=await loadFontBase64(data.config.report.fontFile);
+  const pdf=buildReportPdf(prepared.data,Constructor,prepared.images,{fontBase64});
   const blob=pdf.output('blob');downloadBlob(blob,`${name}.pdf`);return {blob,filename:`${name}.pdf`};
 }

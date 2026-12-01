@@ -35,6 +35,13 @@ validateSurfaceConfig(config);
 validateHoleSettings(config.holes);
 // TXT de comunicação (report.communication): saudação, fuso, horas e modelos completos; a aplicação confere ao iniciar.
 validateCommunicationSettings(config.report.communication);
+// Fonte do relatório (report.fontFamily, fontWeight, fontFile, pdfFontFamily, fontMetrics): arquivo existente e métricas numéricas; falha interrompe o build.
+{
+  const r = config.report;
+  if (!r.fontFamily || !Number.isInteger(r.fontWeight) || !r.pdfFontFamily || typeof r.fontFile !== 'string' || !existsSync(r.fontFile) || !Number.isFinite(r.fontMetrics?.ascent) || !Number.isFinite(r.fontMetrics?.topToMiddle)) {
+    throw Error('Fonte do relatório incompleta ou ausente em config.json (report.fontFamily, fontWeight, fontFile, pdfFontFamily, fontMetrics).');
+  }
+}
 if(config.surface.enabled){
   if(!existsSync(config.surface.metadataPath)||!existsSync(config.surface.imagePath)) throw Error('Superfície da mina ausente (data/superficie.json e assets/superficie). Gere com npm run build:superficie -- "arquivo.tif".');
   const surfaceMeta=JSON.parse(await readFile(config.surface.metadataPath,'utf8'));
