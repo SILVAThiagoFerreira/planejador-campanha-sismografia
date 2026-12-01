@@ -166,3 +166,10 @@ input[type=checkbox]{accent-color:var(--ink)}
 .toast{border-left-color:var(--ink)}
 .toast.is-success{background:var(--ink);border-left-color:var(--ink)}
 .loading-overlay{background:#253442ee}
+
+/* Fundo neutro no lugar do cinza-esverdeado do mapa e da prévia. Carregamento: erro mantém o overlay visível. */
+.map-frame,.report-preview{background:#fff}
+#map{background:#f1f3f4}
+.loading-card{background:#fff}
+.loading-overlay.is-error .project-load-progress__track{display:none}
+.loading-overlay.is-error #loading-message{color:#8c2635}
