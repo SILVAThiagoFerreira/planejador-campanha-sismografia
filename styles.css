@@ -173,3 +173,7 @@ input[type=checkbox]{accent-color:var(--ink)}
 .loading-card{background:#fff}
 .loading-overlay.is-error .project-load-progress__track{display:none}
 .loading-overlay.is-error #loading-message{color:#8c2635}
+
+/* Barra do carregamento: trilha visível e varredura contínua em qualquer largura; vence a regra global de movimento reduzido, porque a barra é o progresso do carregamento. */
+.loading-overlay .project-load-progress__track{height:6px;background:#e4e9ec;margin-top:4px}
+.loading-overlay .project-load-progress__track span{width:36%;transform:translateX(-110%);animation:project-load-sweep 1.25s ease-in-out infinite!important;opacity:1}

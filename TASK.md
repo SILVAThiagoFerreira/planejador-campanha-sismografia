@@ -152,3 +152,4 @@ Refatoração do relatório: layout único em src/reportLayout.js, prévia/PNG/D
 - [x] Fundo verde-acinzentado do mapa e da prévia virou branco/cinza neutro (styles.css).
 - [x] Testes em tests/startup.test.js (ordem das etapas, falha interrompe, prazo). `npm test`: 205 de 205.
 - Versões de cache: app.js 1.7.6 (index.html); map.js 1.3.10 (importado por app.js); styles.css 1.3.13; startup.js 1.0.0 (importado por app.js).
+- [x] Barra de carregamento do overlay: trilha de 6 px visível e varredura contínua. A regra global de movimento reduzido zerava a animação (e a barra ficava quase invisível em sistemas com efeitos desativados); a barra do carregamento agora anima mesmo com essa preferência, por ser o único indicador de progresso. Versão: styles.css 1.3.16.
