@@ -175,3 +175,31 @@ Recusas com a causa: chave desconhecida em `report.communication` ou em `greetin
 Modelo em `report.communication.template`, com os campos saudacao, data, locais, regiao e operacao. Campo desconhecido é recusado com a causa, como no modelo do WhatsApp, e o modelo precisa conter {saudacao} e {locais}. Nome do arquivo em `report.communication.fileName`, com {data} (AAAAMMDD) e {cenario}. Bloco incompleto, horas fora de ordem (nightUntilHour < morningUntilHour < afternoonUntilHour) ou fuso inválido impedem o build e o início da aplicação, com a causa (src/communication.js, `validateCommunicationSettings`).
 
 Mapa exportado (PNG de alta resolução e prévia do relatório): sem faixa escura na base. A legenda fica na margem inferior esquerda; o crédito do satélite (`config.attributionText`, com padrão em src/map.js) sai como texto pequeno com contorno no canto inferior direito da imagem, para cumprir a atribuição do Esri sem faixa, e em linha pequena sob o mapa do relatório (PDF, DOCX e prévia). Sem imagem de satélite não há crédito e o aviso aparece no status da página. A linha de coordenadas do relatório separa o sistema e o raio com hífen: "SIRGAS 2000 / UTM 24S - Raio envolvente: 154,6 m".
+
+## Tabela de distâncias por ponto de monitoramento — 2026-12-04
+Seção "Distâncias até os pontos de monitoramento" na página, entre "Cenários" e "Relatório de monitoramento proposto" (index.html). Modelo e HTML em src/distanceTable.js; validação em src/distanceTableConfig.js; escape em src/html.js (`escapeHtml`, helper único). Título, nota, legenda acessível (`caption`), texto de erro, cabeçalhos, rótulo do zero, casas decimais e limite de casas, locale, larguras, fontes, pesos, contornos e cores vêm do bloco `distanceTable` de config.json. Chave ausente, desconhecida ou inválida recusa com a causa, no build (tools/build.mjs) e na inicialização (app.js). Não há valor padrão no código.
+
+Linhas: uma por ponto habilitado, na ordem do cadastro. O filtro é o de `buildCampaignPlan` (src/planner.js), o mesmo do cálculo; pontos desabilitados não aparecem.
+
+Colunas: "Ponto de monitoramento"; uma coluna por área importada, na ordem de importação, com o nome atual da área (lido de `state.polygons` pelo id, pois a cópia do plano pode estar com o nome antigo); "Menor distância"; "Origem da campanha".
+
+Métrica (já calculada por buildPlan; nenhuma geometria nova):
+- Coluna de cada área: distância planimétrica, em metros, da borda da área até o ponto (`perPolygon[].edgeDistance`). Não é a distância até o centroide.
+- Menor distância: `edgeDistance` do ponto, o mínimo entre todas as áreas e as linhas de pré-corte. Com linhas de pré-corte, pode ser menor que qualquer coluna de área.
+- Origem da campanha: `distance` do ponto até a origem do círculo envolvente (métrica "Origem da campanha" da barra do mapa). É sempre número: zero aparece como "0,0", nunca como o rótulo do zero.
+
+Quando aparece: somente com ao menos uma área importada e plano válido. Atualiza a cada cálculo (importação, remoção, direção, ponto, quantidade de sismógrafos, SRC e projeto importado) e na renomeação de área, que atualiza a tabela mesmo quando o cálculo não roda (formulário incompleto). Sem áreas, a seção fica oculta e não há tabela (buildDistanceTable devolve null). Linhas de pré-corte sozinhas não geram tabela.
+
+Zeros: distância exatamente 0 nas colunas de área e na menor distância aparece como `distanceTable.zeroLabel` ("dentro"). Nas colunas de área significa ponto dentro da área ou sobre a borda; na "Menor distância", pode significar também ponto sobre uma linha de pré-corte. Valor que só arredonda para zero (ex.: 0,04 m) aparece como "0,0".
+
+Formato: metros, sem unidade em cada célula (a unidade está na nota da seção), com `distanceTable.decimals` casas e o separador do `distanceTable.locale` (pt-BR: vírgula decimal, ponto de milhar). `distanceTable.maxDecimals` é o teto de `decimals`; o próprio valor é validado contra o limite que o navegador aceita. Valor negativo ou não finito interrompe a renderização com erro, sem célula vazia. Título, nomes de área e de ponto são escapados.
+
+Layout e cores: `distanceTable.layout` define as larguras das colunas (`widths`: ponto, área e resumo), os tamanhos (`fontSizes`), os pesos (`fontWeights`), o espaçamento das células (`cellPadding`) e os contornos (`frame`: borda, raio, foco, deslocamento do foco e largura do separador da primeira coluna). `distanceTable.colors` define as cores, inclusive `accent` (foco) e `pointEdge` (separador). A aplicação grava esses valores como variáveis CSS `--dist-*` no elemento da seção; o CSS da seção não tem valor visual literal. A tabela usa layout fixo: os cabeçalhos quebram linhas e a tabela ocupa a largura do painel. Só rola na horizontal, dentro da própria seção, quando as colunas excedem a largura (telas estreitas ou muitas áreas); a primeira coluna fica fixa ao rolar, com separador visual.
+
+Acessibilidade: a tabela tem `<caption>` (sr-only, `distanceTable.caption`) e `aria-describedby` apontando para a nota da seção.
+
+Falha: erro ao montar a tabela é registrado no log (nível error) e mostrado na própria seção, com `distanceTable.errorPrefix` e a causa. Cenários, mapa, prévia e exportações não são afetados.
+
+Log: "Tabela de distâncias renderizada" (info, com pontos e áreas) a cada renderização; "Tabela de distâncias não renderizada" (error) em falha.
+
+Sem mudança de schema: projeto JSON, data/manifest.json (gerado pelo build), PDF, PNG, DOCX e TXT não mudam. Testes em tests/distanceTable.test.js (linhas e filtro de habilitação, colunas, valores, formato, origem numérica, zero, NaN e negativos, escape de área e de ponto, caption e aria, renomeação) e tests/distanceTableConfig.test.js (validação do bloco, maxDecimals, layout e cores).

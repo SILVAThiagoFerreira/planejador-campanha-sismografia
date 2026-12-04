@@ -6,6 +6,7 @@ import {reportSettings} from '../src/monitoringReportConfig.js';
 import {validateSurfaceConfig, validateSurfaceMetadata} from '../src/superficie.js';
 import {validateHoleSettings} from '../src/holes.js';
 import {validateCommunicationSettings} from '../src/communication.js';
+import {validateDistanceTableSettings} from '../src/distanceTableConfig.js';
 // Hash the canonical LF representation so Windows checkouts and the Pages Linux
 // runner produce the same stable manifest.
 const raw=(await readFile('config.json','utf8')).replace(/\r\n/g,'\n');
@@ -35,6 +36,8 @@ validateSurfaceConfig(config);
 validateHoleSettings(config.holes);
 // TXT de comunicação (report.communication): saudação, fuso, horas e modelos completos; a aplicação confere ao iniciar.
 validateCommunicationSettings(config.report.communication);
+// Tabela de distâncias (distanceTable): bloco completo e valores válidos; a aplicação confere o mesmo bloco ao iniciar.
+validateDistanceTableSettings(config.distanceTable);
 // Fonte do relatório (report.fontFamily, fontWeight, fontFile, pdfFontFamily, fontMetrics): arquivo existente e métricas numéricas; falha interrompe o build.
 {
   const r = config.report;

@@ -44,3 +44,7 @@ export function buildPlan({polygons,lines=[],communities,instrumentCount,project
   for(const s of scenarios)s.coincidentWith=scenarios.filter(o=>o.id!==s.id&&o.points.map(p=>p.id).sort().join('|')===s.points.map(p=>p.id).sort().join('|')).map(o=>o.id);
   return {origin,polygons:areas,lines,communities:points,scenarios,instrumentCount,fixedPointCount:fixedPoints.length,warnings:[...(fixedPoints.length?[`${fixedPoints.length} ponto(s) fixo(s) incluído(s) nos três cenários.`]:[]),...(lines.length?[`${lines.length} linha(s) de pré-corte incluída(s) na origem e na distância à borda.`]:[]),...(directed.length<areas.length?[`${areas.length-directed.length} área(s) sem direção informada; o direcionamento não é avaliado nessas áreas.`]:[]),...(!directed.length?['Cenário 2 usa proximidade porque nenhuma direção foi informada.']:[]),...(scenarios.some(s=>s.coincidentWith.length)?['Os critérios podem selecionar os mesmos pontos. Cenários coincidentes são identificados.']:[])]};
 }
+// Plano da campanha a partir do cadastro: só os pontos habilitados entram no cálculo (mesmo filtro usado pela tela).
+export function buildCampaignPlan({polygons,lines=[],communities,instrumentCount,project,unproject,config={}}){
+  return buildPlan({polygons,lines,communities:communities.filter(c=>c.enabled),instrumentCount,project,unproject,config});
+}

@@ -5,7 +5,7 @@
 3. Importação lê o lote arquivo a arquivo (src/dxfBatch.js): cada DXF valida tamanho, tipo, geometria e fechamento antes de alterar o estado; arquivo com centros de furos (camada `holes.collarLayer`) gera o contorno pelos centros em src/holes.js antes dessa validação; cada arquivo aceito é conferido contra o projeto acumulado (região e cálculo); os que entram seguem e os recusados são listados com nome e causa.
 4. Transforma coordenadas para SRC escolhido e verifica região, direções e quantidade.
 5. Calcula círculo envolvente (áreas e linhas de pré-corte), centro e distâncias à borda (a menor entre áreas e linhas); inclui os pontos fixos em todos os cenários e seleciona as vagas restantes por estratégia.
-6. Renderiza mapa, critérios e relatório do cenário selecionado.
+6. Renderiza mapa, critérios e relatório do cenário selecionado; a tabela de distâncias por ponto (src/distanceTable.js) aparece quando há áreas e plano válido.
 7. Exporta PDF, PNG, TXT ou projeto JSON com identificação; registra evento no log.
 8. Testes e build precedem publicação Pages; publicação é conferida no endereço servido.
 
@@ -63,3 +63,8 @@ Horário inicial: 12:00. Responsável inicial: Setor Técnico de Operações - E
 1. Validação: `validateCommunicationSettings` (src/communication.js) confere `report.communication` no build (tools/build.mjs) e na inicialização da aplicação (app.js); falha interrompe com a causa.
 2. Exportação: o botão "TXT de comunicação" chama `buildCommunicationMessage` com o cenário selecionado e o horário do clique. `greetingFor` escolhe a saudação no fuso configurado. Os locais são os pontos do cenário; nenhuma coordenada entra no texto. `communicationFileName` monta o nome. O evento "export" vai para o log.
 3. Prévia: a mesma função preenche o campo somente leitura abaixo do modelo do WhatsApp a cada prévia (cálculo, troca de cenário ou de base do mapa); a saudação do campo é a do momento da prévia.
+
+## Tabela de distâncias por ponto de monitoramento — 2026-12-04
+1. Validação: `validateDistanceTableSettings` (src/distanceTableConfig.js) confere `distanceTable` no build (tools/build.mjs) e na inicialização da aplicação (app.js); falha interrompe com a causa.
+2. Plano: `buildCampaignPlan` (src/planner.js) filtra os pontos habilitados e chama `buildPlan`, o mesmo caminho do cálculo da tela.
+3. Tabela: `buildDistanceTable` (src/distanceTable.js) monta o modelo com o plano e com os nomes atuais das áreas (`state.polygons`, pelo id); `renderDistanceTable` gera o HTML com `escapeHtml` (src/html.js). `distanceUI` (app.js) roda no cálculo, na renomeação, na limpeza e no carregamento; erro vai para o log e para a seção, sem afetar cenários ou mapa.

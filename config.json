@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.16",
+  "version": "1.1.17",
   "title": "Planejador de campanha de sismografia",
   "defaults": {
     "operation": "MINA SERROTE - MINERAÇÃO VALE VERDE",
@@ -122,6 +122,55 @@
     "distanceWeight": 0.55,
     "directionWeight": 0.3,
     "coverageWeight": 0.7
+  },
+  "distanceTable": {
+    "title": "Distâncias até os pontos de monitoramento",
+    "note": "Distâncias planimétricas em metros. Colunas de área: da borda de cada área até o ponto (zero: ponto dentro da área ou sobre a borda). Menor distância: a menor entre as áreas e as linhas de pré-corte. Origem da campanha: do ponto até a origem da campanha, sempre em número.",
+    "caption": "Distâncias em metros de cada ponto de monitoramento habilitado às áreas importadas, à menor distância e à origem da campanha.",
+    "errorPrefix": "Tabela de distâncias não exibida.",
+    "pointHeader": "Ponto de monitoramento",
+    "minimumHeader": "Menor distância",
+    "originHeader": "Origem da campanha",
+    "zeroLabel": "dentro",
+    "decimals": 1,
+    "maxDecimals": 4,
+    "locale": "pt-BR",
+    "layout": {
+      "widths": {
+        "point": 180,
+        "area": 92,
+        "summary": 92
+      },
+            "cellPadding": {
+        "vertical": 6,
+        "horizontal": 8
+      },
+      "fontSizes": {
+        "body": 12,
+        "head": 11
+      },
+      "fontWeights": {
+        "head": 700,
+        "strong": 600
+      },
+      "frame": {
+        "borderWidth": 1,
+        "radius": 5,
+        "focusWidth": 3,
+        "focusOffset": 3,
+        "stickyEdgeWidth": 2
+      }
+    },
+    "colors": {
+      "header": "#3b3b3b",
+      "headerText": "#ffffff",
+      "rowFill": "#ffffff",
+      "grid": "#d6dbdf",
+      "frame": "#e1e7ec",
+      "text": "#263441",
+      "accent": "#16886b",
+      "pointEdge": "#9aa8b2"
+    }
   },
   "map": {
     "center": [
