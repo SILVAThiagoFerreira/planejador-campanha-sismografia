@@ -170,3 +170,8 @@ Refatoração do relatório: layout único em src/reportLayout.js, prévia/PNG/D
 - [ ] Fora do escopo desta entrega: map.js, monitoringView.js e monitoringController.js ainda têm cópias locais de escapeHtml; podem usar src/html.js em outra entrega.
 - Pergunta do validador (Pau-Ferro desmarcada após "Limpar campanha" e recarregar): comportamento pré-existente, não relacionado à tabela. A habilitação das comunidades fica em state.communities e é salva no localStorage. "Limpar campanha" e "Carregar exemplo" não alteram as comunidades; o HEAD tem o mesmo comportamento. Não alterado.
 - Versões de cache: app.js 1.7.9 e styles.css 1.3.19 (index.html); distanceTable.js 1.1.0, distanceTableConfig.js 1.0.0, html.js 1.0.0 e planner.js 1.3.8 (imports de app.js); config.json versão 1.1.17.
+
+## Pacote completo — 2026-12-29
+- [x] Botão "Baixar pacote completo" com todos os arquivos do cenário e o projeto JSON.
+- [x] Bloco `report.package` em config.json (versão 1.1.18); testes em tests/campaignPackage.test.js.
+- Versões de cache: app.js 1.8.0, reports.js 1.2.8, docx.js 1.2.6, campaignPackage.js 1.0.0.

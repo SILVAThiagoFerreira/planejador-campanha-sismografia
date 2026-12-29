@@ -77,3 +77,6 @@ Gerado por `npm run build:superficie`; validado por src/superficie.js (`validate
 ```
 
 Regras: `crs` igual a `surface.targetCrs`; `source.crs` igual a `surface.source.crs` e `source.definition` igual a `surface.source.definition`; `method.hillshade` e `method.palette` (inclusive `nodata`) iguais à configuração usada para gerar o PNG; `bounds` com minX < maxX e minY < maxY; a área em metros (maxX − minX, maxY − minY) bate com `image.width` e `image.height` vezes o pixel, dentro de `surface.footprint.maxResidualMeters`. O caminho do TIF de origem nunca é gravado. Cotas absolutas não são gravadas (só o relevo sombreado).
+
+## Pacote completo — 2026-12-29
+Saída `report.package.fileName` (padrão `ENAEX-SMP-AAAAMMDD-cenario-N-pacote.zip`), campos `{date}` e `{scenario}`. Conteúdo: os arquivos avulsos com os mesmos nomes, mais `campanha-AAAA-MM-DD.json` (mesmo schema do projeto exportado). Sem mudança de schema.

@@ -203,3 +203,6 @@ Falha: erro ao montar a tabela é registrado no log (nível error) e mostrado na
 Log: "Tabela de distâncias renderizada" (info, com pontos e áreas) a cada renderização; "Tabela de distâncias não renderizada" (error) em falha.
 
 Sem mudança de schema: projeto JSON, data/manifest.json (gerado pelo build), PDF, PNG, DOCX e TXT não mudam. Testes em tests/distanceTable.test.js (linhas e filtro de habilitação, colunas, valores, formato, origem numérica, zero, NaN e negativos, escape de área e de ponto, caption e aria, renomeação) e tests/distanceTableConfig.test.js (validação do bloco, maxDecimals, layout e cores).
+
+## Pacote completo — 2026-12-29
+Botão "Baixar pacote completo" na seção do relatório. Gera um ZIP com os arquivos do cenário selecionado: PDF, PNG, DOCX, imagem do mapa em alta resolução, TXT do WhatsApp, TXT de comunicação e o projeto JSON (o mesmo de "Salvar projeto"). Se qualquer arquivo falhar, nenhum ZIP é baixado e a causa aparece na tela. O monitoramento (Gantt) não entra no pacote.

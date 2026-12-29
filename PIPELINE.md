@@ -68,3 +68,6 @@ Horário inicial: 12:00. Responsável inicial: Setor Técnico de Operações - E
 1. Validação: `validateDistanceTableSettings` (src/distanceTableConfig.js) confere `distanceTable` no build (tools/build.mjs) e na inicialização da aplicação (app.js); falha interrompe com a causa.
 2. Plano: `buildCampaignPlan` (src/planner.js) filtra os pontos habilitados e chama `buildPlan`, o mesmo caminho do cálculo da tela.
 3. Tabela: `buildDistanceTable` (src/distanceTable.js) monta o modelo com o plano e com os nomes atuais das áreas (`state.polygons`, pelo id); `renderDistanceTable` gera o HTML com `escapeHtml` (src/html.js). `distanceUI` (app.js) roda no cálculo, na renomeação, na limpeza e no carregamento; erro vai para o log e para a seção, sem afetar cenários ou mapa.
+
+## Pacote completo — 2026-12-29
+`validatePackageSettings` (src/campaignPackage.js) confere `report.package` no build e na inicialização. `exportPackage` (app.js) valida o projeto, gera os arquivos sem baixar, monta o ZIP com `buildPackage` e registra o evento "export" com a lista de arquivos.

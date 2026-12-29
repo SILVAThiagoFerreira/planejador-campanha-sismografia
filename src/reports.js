@@ -136,12 +136,12 @@ export function downloadBlob(blob, filename) {
   const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
 }
 export function downloadText(text, filename) { downloadBlob(new Blob(['﻿',text],{type:'text/plain;charset=utf-8'}),filename); }
-export async function exportReport(data, format='pdf') {
+export async function exportReport(data, format='pdf', {download=true}={}) {
   const name=`ENAEX-SMP-${data.meta.date.replaceAll('-','')}-cenario-${data.scenario.id}`;
   if(format==='png') {
     const canvas=await renderReport(data);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-    if(!blob)throw new Error('O navegador não conseguiu gerar a imagem.');downloadBlob(blob,`${name}.png`);return {canvas,blob,filename:`${name}.png`};
+    if(!blob)throw new Error('O navegador não conseguiu gerar a imagem.');if(download)downloadBlob(blob,`${name}.png`);return {canvas,blob,filename:`${name}.png`};
   }
   if(format!=='pdf')throw new Error('Formato de exportação não suportado.');
   const Constructor=globalThis.jspdf?.jsPDF;
@@ -149,5 +149,5 @@ export async function exportReport(data, format='pdf') {
   const prepared=await prepareReport(data);
   const fontBase64=await loadFontBase64(data.config.report.fontFile);
   const pdf=buildReportPdf(prepared.data,Constructor,prepared.images,{fontBase64});
-  const blob=pdf.output('blob');downloadBlob(blob,`${name}.pdf`);return {blob,filename:`${name}.pdf`};
+  const blob=pdf.output('blob');if(download)downloadBlob(blob,`${name}.pdf`);return {blob,filename:`${name}.pdf`};
 }

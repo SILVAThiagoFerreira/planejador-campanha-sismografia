@@ -1,4 +1,4 @@
-import {renderReport,downloadBlob} from './reports.js?v=1.2.7';
+import {renderReport,downloadBlob} from './reports.js?v=1.2.8';
 
 const xmlEscape=value=>String(value??'').replace(/[<>&'\"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','\"':'&quot;'}[c]));
 const packageRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -14,9 +14,9 @@ export function buildDocxParts(imageBase64,title='Relatório de monitoramento pr
   return {'[Content_Types].xml':contentTypes,'_rels/.rels':packageRels,'word/document.xml':document,'word/_rels/document.xml.rels':documentRels,'word/media/report.png':imageBase64};
 }
 
-export async function exportDocx(data){
+export async function exportDocx(data,{download=true}={}){
   const canvas=await renderReport(data),base64=canvas.toDataURL('image/png').split(',')[1],JSZip=globalThis.JSZip;
   if(!JSZip)throw Error('Biblioteca DOCX indisponível. Recarregue a página.');
   const zip=new JSZip();for(const [path,value] of Object.entries(buildDocxParts(base64,`Sismografia - ${data.meta.date} - Cenário ${data.scenario.id}`)))path.endsWith('.png')?zip.file(path,value,{base64:true}):zip.file(path,value);
-  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),filename=`ENAEX-SMP-${data.meta.date.replaceAll('-','')}-cenario-${data.scenario.id}.docx`;downloadBlob(blob,filename);return {blob,filename};
+  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),filename=`ENAEX-SMP-${data.meta.date.replaceAll('-','')}-cenario-${data.scenario.id}.docx`;if(download)downloadBlob(blob,filename);return {blob,filename};
 }
